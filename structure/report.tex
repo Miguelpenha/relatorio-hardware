@@ -1,0 +1,48 @@
+% Identificação e aparência. Edite os nomes abaixo antes de entregar.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
+\usepackage{setspace,indentfirst,graphicx,booktabs,tabularx,array,amsmath,siunitx,xcolor,caption,listings,float}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\bibliographystyle{plainnat}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\captionsetup{font=small,labelfont=bf,textfont=it,labelsep=period}
+\sisetup{output-decimal-marker={,}}
+\graphicspath{{figure/}}
+\newcommand{\instituicao}{UNIVERSIDADE CATÓLICA DE PERNAMBUCO}
+\newcommand{\curso}{CIÊNCIA DA COMPUTAÇÃO}
+\newcommand{\disciplina}{FUNDAMENTOS DE HARDWARE -- 2026.2}
+\newcommand{\autores}{{Miguel da Penha Oliveira}\\{Júlia Marinho}\\{Henrique Paes Vieira Cavalcanti}}
+% Apague linhas de integrantes que não se aplicam. O grupo pode ter até três alunos.
+\newcommand{\titulo}{SISTEMA DE TIMER E TESTE DE REFLEXO COM RASPBERRY PI 4}
+\newcommand{\docentes}{Emmanuel e Wilmer}
+\newcommand{\capa}{%
+\thispagestyle{empty}\begin{center}
+\vspace*{1.1cm}
+\IfFileExists{figure/logo-unicap.png}{\includegraphics[height=2.5cm]{figure/logo-unicap.png}\\[0.5cm]}{}
+\instituicao\\\curso\\\disciplina
+\vspace{1.6cm}
+\par\autores
+\vfill
+{\large\titulo\par}
+\vfill
+Recife-PE\\2026
+\end{center}\clearpage}
+\newcommand{\contracapa}{%
+\thispagestyle{empty}\begin{center}
+\autores\par\vfill
+{\large\titulo\par}
+\vspace{1.5cm}
+\hfill\begin{minipage}{0.58\textwidth}
+Relatório técnico apresentado como parte da avaliação do 2º GQ da disciplina de Fundamentos de Hardware do curso de Ciência da Computação da Universidade Católica de Pernambuco.\\[0.5cm]
+Docentes: \docentes.
+\end{minipage}\par\vfill
+Recife-PE\\2026
+\end{center}\clearpage}
+\newcommand{\sumario}{\tableofcontents\thispagestyle{empty}\clearpage}
+\lstset{language=Python,basicstyle=\ttfamily\small,keywordstyle=\bfseries,commentstyle=\color{gray},stringstyle=\color{teal!60!black},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,tabsize=4}
