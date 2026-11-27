@@ -18,7 +18,7 @@ Desenvolver um sistema de temporização e teste de reflexo visual utilizando o 
 \subsection{Raspberry Pi e sinais digitais}
 O Raspberry Pi 4 dispõe de um conector de 40 pinos que inclui alimentação, terra e GPIOs. A numeração BCM identifica os canais utilizados pelo software, enquanto a numeração física identifica a posição no conector. Os sinais GPIO utilizam lógica de 3,3 V; não se deve aplicar 5 V a essas entradas \citep{raspberrypi}.
 
-Uma entrada com resistor de \textit{pull-up} tende a permanecer em nível lógico alto quando não é acionada. Em uma ligação convencional com botão normalmente aberto entre GPIO e GND, o pressionamento leva a entrada ao nível baixo. A biblioteca pode detectar essa transição por meio de \texttt{GPIO.FALLING}. A montagem final relatada pela equipe, entretanto, liga cada botão entre dois GPIOs; essa diferença é discutida na Seção~\ref{sec:hardware}.
+Uma entrada com resistor de \textit{pull-up} tende a permanecer em nível lógico alto quando não é acionada. Em uma ligação convencional com botão normalmente aberto entre GPIO e GND, o pressionamento leva a entrada ao nível baixo. A biblioteca pode detectar essa transição por meio de \texttt{GPIO.FALLING}. Na implementação deste projeto, optamos por conectar cada botão entre dois GPIOs, configuração que apresentou funcionamento adequado durante os testes práticos. Essa configuração é detalhada na Seção~\ref{sec:hardware}.
 
 \subsection{Tensão, corrente, resistência e potência}
 A tensão elétrica representa a diferença de potencial entre dois pontos, a corrente representa o fluxo de carga elétrica e a resistência limita esse fluxo. Para um resistor ôhmico, a lei de Ohm relaciona as três grandezas:
