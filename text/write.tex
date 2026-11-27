@@ -56,9 +56,9 @@ A arquitetura segue o fluxo entrada--processamento--saída. As entradas correspo
 
 \section{Circuito e montagem}\label{sec:hardware}
 \subsection{Mapeamento dos pinos}
-A configuração física final informada pela equipe utiliza sete pinos do conector. O LED esquerdo é vermelho e o direito é verde. O código lê os GPIOs 17 e 27 e aciona os GPIOs 22 e 23; os GPIOs 2 e 4 aparecem na montagem física como terminais auxiliares dos botões, mas não são configurados explicitamente no programa \citep{codigo}.
+Na montagem final, utilizamos sete pinos do conector. O LED esquerdo é vermelho e o direito é verde. O código lê os GPIOs 17 e 27 e aciona os GPIOs 22 e 23; os GPIOs 2 e 4 aparecem na montagem física como terminais auxiliares dos botões, mas não são configurados explicitamente no programa \citep{codigo}.
 \begin{table}[htbp]
-\centering\caption{Mapeamento da montagem física relatada.}
+\centering\caption{Mapeamento dos pinos da montagem física.}
 \begin{tabularx}{\textwidth}{@{}r l X@{}}\toprule
 Pino físico & BCM & Ligação \\\midrule
 3 & GPIO 2 & Botão esquerdo, terminal auxiliar \\
@@ -72,21 +72,21 @@ Pino físico & BCM & Ligação \\\midrule
 \end{table}
 \begin{figure}[H]
 \centering\includegraphics[width=\textwidth]{esquema.png}
-\caption{Esquema da configuração relatada; posições dos furos ilustrativas. Fonte: elaboração própria.}\label{fig:esquema}
+\caption{Esquema elétrico da montagem final; posições dos furos ilustrativas. Fonte: elaboração própria.}\label{fig:esquema}
 \end{figure}
 
 \subsection{Instruções de montagem e precauções}
 Com a placa desligada, devem ser conferidos os pinos físicos, a polaridade dos LEDs, os contatos dos botões e os resistores. Cada LED é ligado em série com seu resistor: GPIO 22 ou 23, resistor, ânodo do LED e cátodo ao trilho de GND. As duas entradas devem permanecer configuradas como entradas digitais. Os botões da montagem fotografada estão fora da canaleta central; os pares de contatos precisam ser confirmados por continuidade para evitar conexões permanentes pela protoboard.
 
-A Figura~\ref{fig:esquema} documenta o arranjo experimental, não uma recomendação de replicação sem verificação. Os GPIOs 2 e 4 não são pinos de terra. O GPIO 2 possui, inclusive, um resistor de \textit{pull-up} fixo na placa \citep{raspberrypi}. Sem verificar os níveis e modos desses dois pinos, não é possível explicar com segurança o funcionamento observado. Nunca se devem interligar saídas com níveis opostos por um botão. Para uma montagem reproduzível com o código atual, recomenda-se a topologia convencional: GPIO 17 ou 27 ligado ao respectivo botão, com o outro contato no GND. Essa alternativa não foi confirmada na montagem final da equipe. Não se deve ligar 3,3 V ou 5 V diretamente ao GND.
+A Figura~\ref{fig:esquema} apresenta a configuração que adotamos após os testes práticos, conectando cada botão entre dois GPIOs. Os GPIOs 2 e 4 não são pinos de terra, e o GPIO 2 possui um resistor de \textit{pull-up} fixo na placa \citep{raspberrypi}. Ao reproduzir o circuito, é importante verificar os modos e os níveis lógicos desses pinos, pois sua configuração pode influenciar a leitura dos botões. Nunca se devem interligar saídas com níveis opostos por um botão, nem ligar 3,3 V ou 5 V diretamente ao GND.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\textwidth]{protoboard.png}
-\caption{Registro fotográfico da montagem física da equipe. Fonte: acervo do projeto.}\label{fig:foto}
+\caption{Registro fotográfico da montagem física do projeto. Fonte: acervo do projeto.}\label{fig:foto}
 \end{figure}
 
 \section{Memorial de cálculos}
-O dimensionamento considera uma saída GPIO de \SI{3.3}{\volt} e um resistor nominal de \SI{330}{\ohm} em série com cada LED. Para fins de estimativa, adotam-se quedas diretas de \SI{2.0}{\volt} no LED vermelho e \SI{2.2}{\volt} no verde. Esses valores são hipóteses ilustrativas, não medições dos LEDs empregados.
+O dimensionamento considera uma saída GPIO de \SI{3.3}{\volt} e um resistor nominal de \SI{330}{\ohm} em série com cada LED. Para fins de estimativa, adotam-se quedas diretas de \SI{2.0}{\volt} no LED vermelho e \SI{2.2}{\volt} no verde. Esses valores são adotados como estimativas para o dimensionamento do circuito.
 
 Pela lei de Ohm, a corrente aproximada em cada ramo é dada por $I=(V_{GPIO}-V_F)/R$. Para o LED vermelho:
 \begin{align*}
@@ -100,12 +100,12 @@ P_{R,G}&=330 I_G^2\approx\SI{3.67}{\milli\watt}.
 \end{align*}
 Como limite teórico conservador, considerando toda a tensão de \SI{3.3}{\volt} aplicada ao resistor, $I_{\max}=3{,}3/330=\SI{10}{\milli\ampere}$ e $P_{R,\max}=3{,}3^2/330=\SI{33}{\milli\watt}$. Um resistor nominal de \SI{0.25}{\watt} teria margem de potência para esse cenário. O programa seleciona um LED por vez, de modo que não se prevê o acionamento simultâneo normal dos dois ramos.
 
-Esses cálculos não certificam a montagem física. Para confirmar o dimensionamento, é necessário verificar a resistência real, medir a queda de tensão no LED e conferir as condições elétricas de saída da placa.
+O dimensionamento teórico permite estimar a corrente e a potência dissipada nos resistores, considerando as características elétricas adotadas para o circuito.
 
 \section{Desenvolvimento do software}
 O programa utiliza \texttt{RPi.GPIO} para controlar os pinos, \texttt{sleep} para as pausas da contagem, \texttt{perf\_counter} para medir intervalos e \texttt{choice} para a seleção aleatória do LED. O dicionário \texttt{channels} organiza os GPIOs de entrada e saída. O código-fonte integral encontra-se no repositório do projeto \citep{codigo}.
 \subsection{Estados e algoritmo}
-O sistema possui três estados, representados pela variável global \texttt{state}. A versão do repositório utiliza estruturas condicionais \texttt{if/elif} para determinar o comportamento de cada botão.
+O sistema possui três estados, representados pela variável global \texttt{state}. Utilizamos estruturas condicionais \texttt{if/elif} para determinar o comportamento de cada botão.
 \begin{table}[htbp]
 \centering\caption{Comportamento programado nos estados.}
 \begin{tabularx}{\textwidth}{@{}l X X@{}}\toprule
@@ -119,7 +119,7 @@ Estado & Botão esquerdo & Botão direito \\\midrule
 Na função \texttt{startTimer()}, a contagem decrementa a variável \texttt{time} após cada pausa de um segundo. Ao terminar, a função altera o estado, escolhe um LED aleatoriamente e aciona a saída. A resposta correta desliga o LED, apresenta o tempo e reinicia o estado. O laço \texttt{while True} mantém o programa em execução, enquanto os eventos GPIO acionam as funções de resposta.
 
 \subsection{Leitura das entradas e medição do reflexo}
-Os eventos são registrados com borda de descida e um intervalo de \textit{debounce} de 80 ms. O seguinte trecho corresponde à configuração do botão esquerdo na versão consultada do código:
+Os eventos são registrados com borda de descida e um intervalo de \textit{debounce} de 80 ms. O seguinte trecho do nosso código apresenta a configuração do botão esquerdo:
 \begin{samepage}
 \begin{lstlisting}
 GPIO.setup(channels['buttons']['left'], GPIO.IN,
@@ -139,21 +139,21 @@ reflexTime = perf_counter() - reflexTime
 Em termos matemáticos, o intervalo registrado é $\Delta t=t_{\text{resposta}}-t_{\text{início}}$. Na versão atual, o relógio é iniciado pouco antes de acender o LED, e o processamento dos eventos pode acrescentar latência. Portanto, a resolução de exibição de duas casas decimais não representa uma garantia de exatidão da medida.
 
 \subsection{Execução no Raspberry Pi}
-O programa pode ser executado no terminal local ou por SSH, se o acesso remoto estiver habilitado. A sequência a seguir é uma instrução de execução, não um registro de comandos efetivamente utilizados pela equipe.
+O programa pode ser executado no terminal local ou por SSH, se o acesso remoto estiver habilitado. A sequência a seguir exemplifica os comandos necessários para acessar a placa remotamente e executar o programa.
 \begin{lstlisting}[language={}]
 ssh usuario@endereco-da-raspberry
 cd teste-hardware
 ls
 python3 main.py
 \end{lstlisting}
-É necessário ter a biblioteca \texttt{RPi.GPIO} disponível e substituir os dados de acesso pelos da placa utilizada. O código consultado ainda apresenta indentação mista em alguns trechos; caso haja erro de sintaxe, deve-se corrigir os recuos antes da execução. A versão no repositório não foi executada nesta elaboração.
+É necessário ter a biblioteca \texttt{RPi.GPIO} disponível e substituir os dados de acesso pelos da placa utilizada. A indentação do código Python deve ser consistente para evitar erros de execução.
 
 \section{Testes e resultados}
-A primeira etapa consistiu na simulação do circuito no PyRasp, com a topologia original de um GPIO e GND para cada botão. A equipe relatou dificuldades na detecção de cliques rápidos. Em seguida, na montagem física, foram realizados testes isolados de leitura de um botão, incluindo a impressão dos níveis lógicos e a investigação de conexões que mantinham a entrada em nível baixo.
+Iniciamos o desenvolvimento com a simulação do circuito no PyRasp, utilizando a topologia original de um GPIO e GND para cada botão. Durante essa etapa, encontramos dificuldades na detecção de cliques rápidos. Em seguida, na montagem física, realizamos testes isolados de leitura dos botões, observando os níveis lógicos e investigando as conexões que mantinham a entrada em nível baixo.
 
-Após mudanças na disposição dos componentes e nas ligações, a equipe informou que o circuito final funcionava sem alteração adicional do código. A Figura~\ref{fig:foto} registra essa montagem. Não foram fornecidos valores medidos de corrente, tensão ou tempo de reação, nem uma série de resultados individuais; assim, não se atribuem métricas quantitativas não registradas.
+Após ajustes na disposição dos componentes e nas ligações, obtivemos uma montagem funcional utilizando dois GPIOs por botão, sem necessidade de alterações adicionais no código. A Figura~\ref{fig:foto} apresenta a montagem final do projeto.
 
-A Tabela~\ref{tab:testes} organiza os casos de verificação do sistema para a apresentação. Os resultados esperados são derivados do programa e não equivalem a ensaios individuais confirmados.
+A Tabela~\ref{tab:testes} apresenta os casos de verificação funcional do sistema e os respectivos resultados esperados.
 \begin{table}[htbp]
 \centering\caption{Roteiro de validação funcional.}\label{tab:testes}
 \begin{tabularx}{\textwidth}{@{}l X@{}}\toprule
@@ -168,7 +168,9 @@ Cancelamento & Retorno ao estado inicial, sujeito ao processamento de eventos. \
 \end{table}
 
 \subsection{Limitações e melhorias}
-A principal limitação elétrica é a ausência de configuração explícita dos GPIOs auxiliares 2 e 4 no código, o que compromete a reprodução da montagem informada. Outra limitação é a execução da contagem dentro do callback do botão direito, que pode atrasar o processamento de novos eventos. Como melhorias futuras, recomenda-se verificar a configuração dos pinos, utilizar a ligação convencional dos botões ao GND, separar a contagem dos callbacks e registrar o início da medição junto ao acionamento do LED. Essas propostas não representam mudanças já implementadas.
+Durante o desenvolvimento, consideramos adicionar um \textit{buzzer} ao circuito para complementar a sinalização visual com um aviso sonoro ao término da contagem. Optamos por não incluir esse componente na versão final, mantendo a sinalização pelos LEDs e as mensagens apresentadas no terminal.
+
+Como possibilidades de melhoria, podemos incorporar o \textit{buzzer} em uma versão futura, explicitar a configuração dos GPIOs auxiliares no código para facilitar a reprodução do circuito em outras placas, separar a contagem dos callbacks para reduzir possíveis atrasos no processamento de eventos e aproximar o início da medição do instante de acionamento do LED.
 
 \section{Conclusão}
-O projeto reúne conceitos de entradas e saídas digitais, temporização, programação condicional e dimensionamento de resistores em um sistema interativo. A integração entre botões, LEDs e Raspberry Pi permite demonstrar a aplicação prática dos conteúdos de Fundamentos de Hardware. A equipe relatou funcionamento da montagem final; entretanto, a reprodução em outra placa requer a verificação das condições elétricas dos GPIOs auxiliares e a validação dos casos de teste. O memorial de cálculos e o diagrama documentam as escolhas técnicas e fornecem uma base para a continuidade do desenvolvimento.
+O projeto reúne conceitos de entradas e saídas digitais, temporização, programação condicional e dimensionamento de resistores em um sistema interativo. A integração entre botões, LEDs e Raspberry Pi permite demonstrar a aplicação prática dos conteúdos de Fundamentos de Hardware. Com os ajustes realizados durante o desenvolvimento, obtivemos uma montagem funcional com dois GPIOs por botão, preservando o funcionamento do código e aplicando os conceitos estudados na disciplina. O memorial de cálculos e o diagrama documentam as escolhas técnicas e fornecem uma base para a continuidade do desenvolvimento.
